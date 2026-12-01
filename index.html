@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090B10">
+<title>VYBEVAULT · Your Entertainment. Your Vault.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#090B10;--card:#171920;--gold:#D6B46A;--text:#fff;--muted:#A0A0A8;--line:#30323A;--ok:#5fd38d;--err:#ff8a7a}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font:16px/1.55 Manrope,Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1240px;margin:auto;padding:0 16px}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.hidden{display:none!important}
+
+/* header */
+header{position:sticky;top:0;z-index:20;background:rgba(9,11,16,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:14px;padding:12px 0;flex-wrap:wrap}
+.logo{font-weight:800;font-size:21px;letter-spacing:2px;color:var(--gold)}
+.age{border:1px solid var(--gold);color:var(--gold);border-radius:6px;padding:0 7px;font-size:12px;font-weight:800;margin-left:8px;letter-spacing:0}
+nav{display:flex;gap:18px;font-size:14px;color:var(--muted)}
+nav a{color:inherit;text-decoration:none}
+nav a:hover{color:var(--gold)}
+.search{flex:1;min-width:180px}
+.search input{width:100%;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:10px 16px}
+.search input::placeholder{color:var(--muted)}
+@media(max-width:760px){nav{display:none}.search{order:3;flex-basis:100%}}
+
+/* buttons */
+.btn{border:0;border-radius:10px;padding:11px 18px;font-weight:800;cursor:pointer;background:var(--gold);color:#1a1405;transition:filter .15s,transform .15s}
+.btn:hover{filter:brightness(1.08)}.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+.btn.ok{background:var(--ok);color:#06200f}
+.btn.block{width:100%}.btn.sm{padding:9px 12px;font-size:14px}
+
+/* hero */
+.hero{position:relative;margin:18px 0;border-radius:20px;overflow:hidden;min-height:340px;display:flex;align-items:flex-end;background:linear-gradient(135deg,#2a2112,#090B10);border:1px solid var(--line)}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(9,11,16,.97) 10%,rgba(9,11,16,.4) 65%,rgba(9,11,16,.15))}
+.hero-body{position:relative;z-index:1;padding:26px;max-width:600px;display:grid;gap:10px}
+.tag{font-size:13px;color:var(--gold);font-weight:800;letter-spacing:1px}
+.hero h1{font-size:clamp(30px,7vw,52px);line-height:1.08;font-weight:800}
+.hero p{color:#d6d6dc}
+.hero .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+
+/* chips + sections */
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 6px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:transparent;border-radius:999px;padding:7px 16px;cursor:pointer;color:var(--muted)}
+.chip[aria-pressed=true]{background:var(--gold);color:#1a1405;border-color:var(--gold);font-weight:800}
+.head{display:flex;justify-content:space-between;align-items:baseline;margin:20px 0 8px;gap:10px}
+.head h2{font-size:24px;font-weight:800}
+.sub{color:var(--muted);font-size:14px}
+section{scroll-margin-top:110px}
+
+/* grid + cards */
+.grid{display:grid;gap:14px;grid-template-columns:repeat(2,1fr);padding:8px 0 24px}
+@media(min-width:640px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:1000px){.grid{grid-template-columns:repeat(4,1fr)}}
+@media(min-width:1280px){.grid{grid-template-columns:repeat(5,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;transition:border-color .2s,transform .2s}
+.card:hover{border-color:var(--gold);transform:translateY(-3px)}
+.poster{position:relative;aspect-ratio:2/3;background:linear-gradient(160deg,#2c2414,#12141b);display:grid;place-items:center;font-size:46px;font-weight:800;color:rgba(214,180,106,.3)}
+.poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.badge{position:absolute;top:8px;left:8px;z-index:1;background:rgba(9,11,16,.85);border:1px solid var(--gold);color:var(--gold);border-radius:6px;padding:1px 8px;font-size:12px;font-weight:800}
+.card .body{padding:12px;display:flex;flex-direction:column;gap:6px;flex:1}
+.card h3{font-size:16px;line-height:1.25}
+.meta{color:var(--muted);font-size:13px;flex:1}
+.price{font-weight:800;color:var(--gold);font-size:17px}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:40px 0}
+
+/* collections */
+.coll{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));padding-bottom:24px}
+.coll .card{flex-direction:row}
+.coll .poster{width:36%;aspect-ratio:auto;min-height:150px;flex:none}
+
+/* how */
+.how{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));padding-bottom:30px}
+.how div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.how i{font-style:normal;color:var(--gold);font-weight:800;font-size:22px;display:block}
+.how b{display:block;margin:4px 0}
+.how span{color:var(--muted);font-size:14px}
+
+footer{border-top:1px solid var(--line);padding:28px 0;text-align:center;color:var(--muted);font-size:14px}
+footer .logo{display:block;margin-bottom:8px}
+footer nav{justify-content:center;margin:8px 0;display:flex;flex-wrap:wrap}
+footer a{color:var(--gold)}
+
+/* modal */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;padding:14px;z-index:60}
+.ov.show{display:flex}
+.modal{position:relative;background:var(--card);border:1px solid var(--line);border-radius:18px;width:100%;max-width:480px;max-height:92vh;overflow:auto;padding:20px;display:grid;gap:14px}
+.x{position:absolute;top:10px;right:10px;z-index:2;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:rgba(9,11,16,.85);cursor:pointer}
+.cover{aspect-ratio:16/9;border-radius:12px;overflow:hidden;position:relative;background:linear-gradient(160deg,#2c2414,#12141b)}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.modal h3{font-size:22px;font-weight:800}
+.sum{display:flex;justify-content:space-between;background:#0f1117;border-radius:10px;padding:12px 14px}
+.sum b{color:var(--gold)}
+.step{display:grid;grid-template-columns:28px 1fr;gap:10px;font-size:15px}
+.step::before{content:attr(data-n);width:28px;height:28px;border-radius:50%;background:var(--gold);color:#1a1405;font-weight:800;display:grid;place-items:center;font-size:14px}
+.steps{display:grid;gap:12px}
+.pay{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#0f1117;border-radius:10px;padding:8px 8px 8px 12px;margin-top:6px;font-size:14px}
+.pay span{color:var(--muted)}.pay b{letter-spacing:.5px}
+.copy{border:1px solid var(--line);background:transparent;border-radius:8px;padding:5px 11px;cursor:pointer;font-size:13px}
+.field label{display:block;font-size:14px;color:var(--muted);margin-bottom:6px}
+.field input{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:13px 14px;font-size:17px;letter-spacing:1px}
+.msg{font-size:14px;min-height:20px}.msg.err{color:var(--err)}
+.success{text-align:center;display:grid;gap:12px}
+.tick{width:60px;height:60px;border-radius:50%;background:var(--ok);color:#06200f;font-size:32px;font-weight:800;display:grid;place-items:center;margin:auto}
+.note{font-size:13px;color:var(--muted)}
+.gate{text-align:center}
+.gate .logo{font-size:26px}
+.wafab{position:fixed;right:16px;bottom:18px;z-index:30;width:56px;height:56px;border-radius:50%;background:#25D366;display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.45);transition:transform .15s}
+.wafab:hover{transform:scale(1.07)}
+.wafab svg{width:30px;height:30px;fill:#fff}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap bar">
+    <div class="logo">VYBEVAULT<span class="age">18+</span></div>
+    <nav><a href="#top">Home</a><a href="#catalog">Movies</a><a href="#collections">Collections</a><a href="#new">New Releases</a></nav>
+    <div class="search"><input id="q" type="search" placeholder="Search movies, collections..." aria-label="Search"></div>
+  </div>
+</header>
+
+<main class="wrap" id="top">
+  <section class="hero" id="hero"></section>
+
+  <div class="chips" id="chips" role="group" aria-label="Categories"></div>
+
+  <section id="catalog">
+    <div class="head"><h2 id="catTitle">All Movies</h2><span class="sub" id="count"></span></div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section id="new">
+    <div class="head"><h2>New Releases</h2></div>
+    <div class="grid" id="newGrid"></div>
+  </section>
+
+  <section id="collections">
+    <div class="head"><h2>Exclusive Collections</h2><span class="sub">Curated video bundles at special prices.</span></div>
+    <div class="coll" id="coll"></div>
+  </section>
+
+  <section>
+    <div class="head"><h2>How It Works</h2></div>
+    <div class="how">
+      <div><i>01</i><b>Choose</b><span>Chagua movie au collection unayotaka.</span></div>
+      <div><i>02</i><b>Pay</b><span>Tuma pesa kwa simu, kisha weka Transaction ID ya SMS.</span></div>
+      <div><i>03</i><b>Download</b><span>Malipo yakithibitishwa, unapata download moja.</span></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="logo">VYBEVAULT</span>
+    <nav><a href="#">About</a><a id="wa" href="#" target="_blank" rel="noopener">Contact</a><a id="wa2" href="#" target="_blank" rel="noopener">Help</a><a href="#">Terms</a><a href="#">Privacy</a><a href="admin.html">Admin</a></nav>
+    18+ only · © <span id="yr"></span> VYBEVAULT. All rights reserved.
+  </div>
+</footer>
+
+<a class="wafab" id="waFloat" href="#" target="_blank" rel="noopener" aria-label="Chat nasi WhatsApp">
+  <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3C9 3 3.4 8.6 3.4 15.5c0 2.3.6 4.4 1.7 6.3L3 29l7.4-2c1.8 1 3.800 1.500 5.800 1.500 7 0 12.600-5.600 12.600-12.500S23 3 16 3zm0 22.800c-1.900 0-3.700-.5-5.200-1.500l-.4-.2-4.400 1.200 1.200-4.300-.3-.4a10.200 10.200 0 0 1-1.600-5.500C5.300 9.700 10.100 5 16 5s10.700 4.700 10.700 10.500S21.900 25.800 16 25.800zm5.900-7.700c-.3-.2-1.900-.9-2.200-1s-.5-.2-.7.200-.8 1-1 1.200-.4.200-.7.100a8.600 8.600 0 0 1-4.300-3.700c-.3-.6.300-.5.900-1.700.1-.2 0-.4 0-.5l-1-2.300c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.5.100-.8.400s-1 1-1 2.400 1.100 2.800 1.200 3 2.100 3.200 5.100 4.500c1.900.8 2.600.9 3.600.7.600-.1 1.900-.8 2.200-1.500s.3-1.400.2-1.500-.3-.2-.6-.4z"/></svg>
+</a>
+
+<!-- age gate -->
+<div class="ov" id="gate"><div class="modal gate">
+  <div class="logo">VYBEVAULT</div>
+  <h3>Una umri wa miaka 18 au zaidi?</h3>
+  <p class="note">Tovuti hii ni kwa watu wazima tu. Kwa kuendelea unathibitisha umri wako na kukubali masharti.</p>
+  <button class="btn block" id="gateYes">Ndiyo, nina miaka 18+</button>
+  <button class="btn ghost block" id="gateNo">Hapana</button>
+</div></div>
+
+<!-- modal -->
+<div class="ov" id="ov"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+  <button class="x" id="x" aria-label="Close">✕</button>
+
+  <div id="vDetail">
+    <div class="cover" id="dCover"></div>
+    <div style="display:grid;gap:12px;margin-top:14px">
+      <h3 id="dTitle"></h3>
+      <div class="meta" id="dMeta"></div>
+      <p id="dDesc" style="color:#d6d6dc"></p>
+      <div class="sum"><span>Price</span><b id="dPrice"></b></div>
+      <button class="btn block" id="dBuy"></button>
+      <button class="btn ghost block" id="dWish"></button>
+    </div>
+  </div>
+
+  <div id="vPay" class="hidden" style="display:grid;gap:14px">
+    <h3>Checkout</h3>
+    <div class="sum"><span id="pName"></span><b id="pPrice"></b></div>
+    <div class="steps">
+      <div class="step" data-n="1"><div>Tuma kiasi hicho kwa mojawapo ya namba hizi:<div id="payList"></div></div></div>
+      <div class="step" data-n="2"><div>Nakili <b>Transaction ID</b> ya tarakimu 16 kutoka kwenye SMS ya uthibitisho.</div></div>
+      <div class="step" data-n="3"><div>Iweke hapa chini kisha bonyeza <b>Verify payment</b>.</div></div>
+    </div>
+    <div class="field"><label for="txn">Transaction ID</label>
+      <input id="txn" inputmode="numeric" maxlength="16" autocomplete="off" placeholder="6333808907872120"></div>
+    <div class="msg" id="msg" role="status"></div>
+    <button class="btn block" id="verify">Verify payment</button>
+    <button class="btn ghost block" id="pBack">Back</button>
+  </div>
+
+  <div id="vOk" class="success hidden">
+    <div class="tick">✓</div>
+    <h3>Payment confirmed</h3>
+    <p id="okText"></p>
+    <button class="btn ok block" id="dl">Download now</button>
+    <p class="note">Una download moja tu. Ukibonyeza, kitufe kitafungwa hadi ulipe tena.</p>
+    <button class="btn ghost block" id="okClose">Later</button>
+  </div>
+</div></div>
+
+<script>
+/* ================= MIPANGILIO ================= */
+const CONFIG = {
+  whatsapp: "255634172673",
+  payNumbers: [
+    {name:"Halotel (HaloPesa)", value:"0634172673"},
+    {name:"NMB Bank", value:"AKAUNTI_YAKO"}
+  ]
+};
+
+/* ================= HALI YA MALIPO ================= */
+const K_UNLOCK="dv_unlocked", K_WISH="dv_wish", K_AGE="dv_age";   /* K_UNLOCK: {idYaVideo: linkIliyolipiwa} */
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let ITEMS=[];
+
+async function loadItems(){
+  try{
+    const r=await fetch("/api/items"); if(!r.ok) throw 0;
+    const data=await r.json();
+    ITEMS=data.map(v=>({id:v.id,title:v.title,desc:v.description||"",price:v.price,thumb:v.thumb_url||"",quality:v.quality||"HD",duration:v.duration||"",trending:!!v.trending,latest:!!v.latest,collection:!!v.collection}));
+    return null;
+  }catch(e){return "Imeshindikana kupakia movies. Angalia mtandao."}
+}
+
+/* Server inakagua malipo; link inatolewa MARA MOJA tu ID ikikubalika */
+async function verifyPayment(txn, item){
+  if(!/^\d{16}$/.test(txn)) return {ok:false,msg:"Transaction ID lazima iwe tarakimu 16."};
+  let data;
+  try{
+    const r=await fetch("/api/claim",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({txn:txn,video:item.id})});
+    data=await r.json();
+  }catch(e){return {ok:false,msg:"Huduma haipatikani kwa sasa. Jaribu tena."}}
+  if(data&&data.ok) return {ok:true,link:data.link};
+  const m={notfound:"ID hii haijapatikana. Subiri SMS ifike kisha ujaribu tena.",used:"ID hii tayari imetumika.",expired:"ID hii imeisha muda. Tuandikie WhatsApp.",amount:"Kiasi ulicholipa ni kidogo kuliko bei.",novideo:"Video hii haipatikani."};
+  return {ok:false,msg:m[data&&data.reason]||"Imeshindikana."};
+}
+
+const $=id=>document.getElementById(id);
+const tsh=n=>"TSh "+n.toLocaleString("en-US");
+let filter="All Movies", term="", cur=null;
+
+function posterEl(v,cls){
+  const d=document.createElement("div"); d.className=cls;
+  d.innerHTML='<span>'+v.title.charAt(0)+'</span><img alt="" loading="lazy">';
+  const img=d.querySelector("img"); img.alt=v.title; img.onerror=()=>img.remove(); img.src=v.thumb;
+  return d;
+}
+function setBuy(b,v){
+  const u=load(K_UNLOCK,{})[v.id];
+  b.textContent=u?"Download now":"Buy now";
+  b.classList.toggle("ok",!!u);
+}
+function cardEl(v){
+  const c=document.createElement("article"); c.className="card";
+  const p=posterEl(v,"poster");
+  const bd=document.createElement("span"); bd.className="badge"; bd.textContent=v.quality; p.prepend(bd);
+  c.appendChild(p);
+  const b=document.createElement("div"); b.className="body";
+  b.innerHTML='<h3></h3><div class="meta"></div><div class="price"></div><div class="btns"><button class="btn ghost sm" data-d>Details</button><button class="btn sm" data-b></button></div>';
+  b.querySelector("h3").textContent=v.title;
+  b.querySelector(".meta").textContent=v.quality+" · "+v.duration;
+  b.querySelector(".price").textContent=tsh(v.price);
+  const buy=b.querySelector("[data-b]"); setBuy(buy,v);
+  buy.onclick=e=>{e.stopPropagation();act(v)};
+  b.querySelector("[data-d]").onclick=e=>{e.stopPropagation();openDetail(v)};
+  c.appendChild(b); c.onclick=()=>openDetail(v);
+  return c;
+}
+
+function renderHero(){
+  const v=ITEMS[0]||{title:"V",thumb:""}, h=$("hero");
+  h.innerHTML='<img alt=""><div class="hero-body"><span class="tag">PREMIUM ENTERTAINMENT</span><h1>Your Next Movie Awaits.</h1><p>Discover premium movies and exclusive video collections.</p><div class="row"><button class="btn" id="h1">Explore Movies</button><button class="btn ghost" id="h2">Browse Collections</button></div></div>';
+  const img=h.querySelector("img"); img.alt=v.title; img.onerror=()=>img.remove(); img.src=v.thumb;
+  $("h1").onclick=()=>$("catalog").scrollIntoView();
+  $("h2").onclick=()=>$("collections").scrollIntoView();
+}
+
+const FILTERS=["All Movies","Trending","Latest","HD","Collections"];
+function renderChips(){
+  $("chips").innerHTML="";
+  FILTERS.forEach(f=>{
+    const b=document.createElement("button"); b.className="chip"; b.textContent=f;
+    b.setAttribute("aria-pressed",f===filter);
+    b.onclick=()=>{filter=f;renderChips();renderGrid()};
+    $("chips").appendChild(b);
+  });
+}
+function match(v){
+  const t=(v.title+" "+v.desc).toLowerCase().includes(term);
+  const f=filter==="All Movies"||(filter==="Trending"&&v.trending)||(filter==="Latest"&&v.latest)||(filter==="HD"&&/HD|4K/.test(v.quality))||(filter==="Collections"&&v.collection);
+  return t&&f;
+}
+function fill(el,list,msg){
+  el.innerHTML="";
+  if(!list.length){el.innerHTML='<div class="empty">'+msg+'</div>';return}
+  list.forEach(v=>el.appendChild(cardEl(v)));
+}
+function renderGrid(){
+  const list=ITEMS.filter(match);
+  $("catTitle").textContent=filter; $("count").textContent=list.length+" items";
+  fill($("grid"),list,"Hakuna kilichopatikana.");
+}
+function renderRest(){
+  fill($("newGrid"),ITEMS.filter(v=>v.latest),"Hakuna bado.");
+  fill($("coll"),ITEMS.filter(v=>v.collection),"Hakuna collections bado.");
+}
+function refresh(){renderGrid();renderRest()}
+
+/* ===== malipo na download ===== */
+function act(v){ load(K_UNLOCK,{})[v.id] ? download(v) : openPay(v); }
+function download(v){
+  const u=load(K_UNLOCK,{}), link=u[v.id]; delete u[v.id]; save(K_UNLOCK,u); /* funga kwanza */
+  if(link) window.open(link,"_blank","noopener");
+  closeModal(); refresh();
+}
+
+/* ===== modal views ===== */
+function show(view){["vDetail","vPay","vOk"].forEach(id=>$(id).classList.toggle("hidden",id!==view));$("ov").classList.add("show")}
+function closeModal(){$("ov").classList.remove("show")}
+function openDetail(v){
+  cur=v; show("vDetail");
+  $("dCover").innerHTML=""; $("dCover").appendChild(posterEl(v,"cover")).style.cssText="position:absolute;inset:0;aspect-ratio:auto";
+  $("dTitle").textContent=v.title;
+  $("dMeta").textContent=v.quality+" · "+v.duration;
+  $("dDesc").textContent=v.desc;
+  $("dPrice").textContent=tsh(v.price);
+  const b=$("dBuy"); setBuy(b,v); b.onclick=()=>act(v);
+  const wish=()=>{$("dWish").textContent=load(K_WISH,[]).includes(v.id)?"Remove from Wishlist":"Add to Wishlist"};
+  wish();
+  $("dWish").onclick=()=>{let w=load(K_WISH,[]);w=w.includes(v.id)?w.filter(i=>i!==v.id):[...w,v.id];save(K_WISH,w);wish()};
+}
+function openPay(v){
+  cur=v; show("vPay");
+  $("pName").textContent=v.title; $("pPrice").textContent=tsh(v.price);
+  $("txn").value=""; $("msg").textContent="";
+  $("payList").innerHTML="";
+  CONFIG.payNumbers.forEach(p=>{
+    const d=document.createElement("div"); d.className="pay";
+    d.innerHTML='<span></span><b></b><button class="copy" type="button">Copy</button>';
+    d.children[0].textContent=p.name; d.children[1].textContent=p.value;
+    d.children[2].onclick=e=>{try{navigator.clipboard.writeText(p.value.replace(/\s/g,""));e.target.textContent="Copied"}catch(x){}};
+    $("payList").appendChild(d);
+  });
+  $("txn").focus();
+}
+$("pBack").onclick=()=>openDetail(cur);
+$("x").onclick=closeModal; $("okClose").onclick=closeModal;
+$("ov").addEventListener("click",e=>{if(e.target===$("ov"))closeModal()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
+$("txn").addEventListener("input",e=>{e.target.value=e.target.value.replace(/\D/g,"")});
+
+$("verify").onclick=async()=>{
+  const b=$("verify"), m=$("msg"); m.className="msg"; m.textContent="";
+  b.disabled=true; b.textContent="Verifying...";
+  const r=await verifyPayment($("txn").value.trim(),cur);
+  b.disabled=false; b.textContent="Verify payment";
+  if(!r.ok){m.className="msg err";m.textContent=r.msg;return}
+  const u=load(K_UNLOCK,{}); u[cur.id]=r.link; save(K_UNLOCK,u);
+  $("okText").textContent=cur.title; show("vOk");
+  $("dl").onclick=()=>download(cur);
+  refresh();
+};
+
+/* ===== age gate ===== */
+if(load(K_AGE,false)!==true) $("gate").classList.add("show");
+$("gateYes").onclick=()=>{save(K_AGE,true);$("gate").classList.remove("show")};
+$("gateNo").onclick=()=>{location.href="https://www.google.com"};
+
+$("q").addEventListener("input",e=>{term=e.target.value.trim().toLowerCase();renderGrid()});
+$("wa").href=$("wa2").href="https://wa.me/"+CONFIG.whatsapp;
+$("waFloat").href="https://wa.me/"+CONFIG.whatsapp+"?text="+encodeURIComponent("Habari VYBEVAULT, nahitaji msaada.");
+$("yr").textContent=new Date().getFullYear();
+(async()=>{
+  renderChips();
+  const err=await loadItems();
+  renderHero(); refresh();
+  if(err) $("grid").innerHTML='<div class="empty">'+err+'</div>';
+})();
+</script>
+</body>
+</html>
